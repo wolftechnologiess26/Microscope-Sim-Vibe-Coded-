@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c0b">
+  <meta name="description" content="Aperture is an interactive compound microscope simulator with four prepared slides, working optics and a draggable stage.">
+  <title>Aperture — Virtual Microscope</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-aperture" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="m8.4 3.9 6.1 3.5-1.8 7.5-7.5 1.8 3.2-12.8ZM15.6 20.1l-6.1-3.5 1.8-7.5 7.5-1.8-3.2 12.8Z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M4 7.5h3l1.3-2h7.4l1.3 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <path d="M4.5 9A8 8 0 1 1 5 15.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M4 4.5V9h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24">
+      <path d="M4 4h7l9 9-7 7-9-9V4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    </symbol>
+  </svg>
+
+  <div class="page-noise" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Aperture virtual microscope home">
+        <span class="brand__lens" aria-hidden="true"><span></span></span>
+        <span class="brand__text">
+          <span class="brand__kicker">Optical Biology Lab</span>
+          <span class="brand__name">Aperture</span>
+        </span>
+      </a>
+
+      <div class="topbar__mid" aria-hidden="true">
+        <span class="live-pill"><i></i>Live stage</span>
+        <span class="topbar__rule"></span>
+        <span class="bench-label">Bench 04 <b>·</b> Model B-04</span>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="button button--ghost" id="guideBtn" type="button">
+          <svg class="icon"><use href="#i-book"></use></svg>
+          <span>Field guide</span>
+        </button>
+        <button class="button button--icon" id="helpBtn" type="button" aria-label="How to use the microscope">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="scope-panel" aria-label="Microscope eyepiece">
+        <div class="scope-heading">
+          <div class="scope-heading__main">
+            <div class="eyebrow"><span class="eyebrow__dot"></span>Live ocular view <span class="eyebrow__sep">/</span> <span id="slideCode">Slide 03</span></div>
+            <h1 id="specimenTitle">Pond Water</h1>
+            <p class="specimen-sub" id="specimenSub">Freshwater microcosm <span>·</span> live mount</p>
+          </div>
+          <div class="readout-group">
+            <div class="readout">
+              <span>Objective</span>
+              <strong id="objectiveReadout">40×</strong>
+            </div>
+            <div class="readout">
+              <span>Field of view</span>
+              <strong id="fovReadout">450 µm</strong>
+            </div>
+            <div class="readout readout--prep">
+              <span>Preparation</span>
+              <strong id="stainReadout">Live mount</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="scope-body">
+          <div class="eyepiece">
+            <div class="eyepiece__knurl" aria-hidden="true"></div>
+            <span class="screw screw--n" aria-hidden="true"></span>
+            <span class="screw screw--e" aria-hidden="true"></span>
+            <span class="screw screw--s" aria-hidden="true"></span>
+            <span class="screw screw--w" aria-hidden="true"></span>
+            <div class="eyepiece__bezel">
+              <div class="viewport" id="viewport" tabindex="0" role="application" aria-label="Microscope field of view. Drag to move the slide. Scroll to focus.">
+                <canvas id="stageCanvas"></canvas>
+                <div class="field-wash" aria-hidden="true"></div>
+                <div class="field-vignette" aria-hidden="true"></div>
+                <div class="field-reticle" aria-hidden="true"></div>
+                <div class="field-dust" aria-hidden="true"><i></i><i></i><i></i></div>
+
+                <div class="field-topline" aria-hidden="true">
+                  <span class="chip" id="objectiveChip">40× / 0.65</span>
+                  <span class="chip chip--oil" id="oilChip">Oil immersion</span>
+                </div>
+
+                <div class="field-hint" id="fieldHint" aria-hidden="true">
+                  <span class="field-hint__key">↔</span> Drag to pan
+                  <span class="field-hint__dot">·</span>
+                  <span class="field-hint__key">↕</span> Scroll to focus
+                </div>
+
+                <div class="scalebar" aria-hidden="true">
+                  <div class="scalebar__line" id="scaleLine"><i></i><i></i></div>
+                  <span id="scaleLabel">500 µm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scope-footer">
+          <div class="stage-info">
+            <div class="minimap" id="minimap" role="application" aria-label="Stage map. Click or drag to move the slide." tabindex="0">
+              <div class="minimap__texture" id="minimapTexture"></div>
+              <div class="minimap__grid" aria-hidden="true"></div>
+              <div class="minimap__view" id="minimapView" aria-hidden="true"></div>
+              <div class="minimap__dot" id="minimapDot" aria-hidden="true"></div>
+              <span class="minimap__label">Stage</span>
+            </div>
+            <div class="coords">
+              <span class="coords__label">Stage position</span>
+              <span class="coords__value">X <b id="stageX">4,000</b> <i>·</i> Y <b id="stageY">4,000</b> <small>µm</small></span>
+              <span class="coords__sub" id="stageHint">Drag the field or stage map to explore</span>
+            </div>
+          </div>
+
+          <div class="focus-state" id="focusState" data-state="sharp" aria-live="polite">
+            <span class="focus-state__dot"></span>
+            <span><span class="focus-state__label">Focus</span> <b id="focusStatus">Sharp</b></span>
+          </div>
+
+          <div class="scope-actions">
+            <button class="button button--small" id="labelsBtn" type="button" aria-pressed="false">
+              <svg class="icon"><use href="#i-tag"></use></svg>
+              <span>Labels</span>
+            </button>
+            <button class="button button--small" id="captureBtn" type="button">
+              <svg class="icon"><use href="#i-camera"></use></svg>
+              <span>Capture</span>
+            </button>
+            <button class="button button--icon button--small" id="resetBtn" type="button" aria-label="Reset stage position">
+              <svg class="icon"><use href="#i-reset"></use></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rail" aria-label="Microscope controls">
+        <section class="panel panel--specimens">
+          <div class="panel__head">
+            <span class="panel__index">01</span>
+            <h2>Specimen</h2>
+            <span class="panel__aside">4 slides</span>
+          </div>
+          <div class="specimen-grid" id="specimenGrid">
+            <button class="specimen-card" data-specimen="onion" type="button">
+              <span class="specimen-card__thumb"><canvas width="120" height="120" data-thumb="onion"></canvas></span>
+              <span class="specimen-card__text"><strong>Onion</strong><small>Epidermis</small></span>
+              <span class="specimen-card__dot" aria-hidden="true"></span>
+            </button>
+            <button class="specimen-card" data-specimen="blood" type="button">
+              <span class="specimen-card__thumb"><canvas width="120" height="120" data-thumb="blood"></canvas></span>
+              <span class="specimen-card__text"><strong>Blood</strong><small>Human smear</small></span>
+              <span class="specimen-card__dot" aria-hidden="true"></span>
+            </button>
+            <button class="specimen-card is-active" data-specimen="pond" type="button" aria-pressed="true">
+              <span class="specimen-card__thumb"><canvas width="120" height="120" data-thumb="pond"></canvas></span>
+              <span class="specimen-card__text"><strong>Pond water</strong><small>Live sample</small></span>
+              <span class="specimen-card__dot" aria-hidden="true"></span>
+            </button>
+            <button class="specimen-card" data-specimen="leaf" type="button">
+              <span class="specimen-card__thumb"><canvas width="120" height="120" data-thumb="leaf"></canvas></span>
+              <span class="specimen-card__text"><strong>Leaf</strong><small>Cross-section</small></span>
+              <span class="specimen-card__dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel--optics">
+          <div class="panel__head">
+            <span class="panel__index">02</span>
+            <h2>Optics</h2>
+            <span class="panel__aside" id="naReadout">NA 0.65</span>
+          </div>
+          <div class="objective-grid" id="objectiveGrid">
+            <button class="objective" data-mag="4" type="button"><span class="objective__mag">4×</span><span class="objective__na">0.10</span></button>
+            <button class="objective" data-mag="10" type="button"><span class="objective__mag">10×</span><span class="objective__na">0.25</span></button>
+            <button class="objective is-active" data-mag="40" type="button" aria-pressed="true"><span class="objective__mag">40×</span><span class="objective__na">0.65</span></button>
+            <button class="objective" data-mag="100" type="button"><span class="objective__mag">100×</span><span class="objective__na">1.25</span><span class="objective__oil">oil</span></button>
+          </div>
+          <div class="control-block control-block--compact">
+            <div class="control-label">
+              <span><svg class="icon"><use href="#i-aperture"></use></svg>Condenser</span>
+              <b id="apertureValue">65%</b>
+            </div>
+            <input class="range" id="apertureRange" type="range" min="10" max="100" step="1" value="65" aria-label="Condenser aperture">
+            <div class="range-scale" aria-hidden="true"><span>closed</span><span>open</span></div>
+          </div>
+        </section>
+
+        <section class="panel panel--image">
+          <div class="panel__head">
+            <span class="panel__index">03</span>
+            <h2>Image</h2>
+            <span class="panel__aside panel__aside--live" id="imageAside">Sharp</span>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span><svg class="icon"><use href="#i-focus"></use></svg>Focus</span>
+              <b id="focusValue">50.0</b>
+            </div>
+            <div class="focus-row">
+              <div class="focus-slider">
+                <input class="range" id="focusRange" type="range" min="0" max="100" step="0.5" value="50" aria-label="Focus">
+                <span class="focus-notch" aria-hidden="true"></span>
+              </div>
+              <button class="button button--auto" id="autoFocusBtn" type="button" aria-label="Automatically focus">
+                <svg class="icon"><use href="#i-focus"></use></svg>
+                <span>Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span><svg class="icon"><use href="#i-sun"></use></svg>Illumination</span>
+              <b id="lightValue">72%</b>
+            </div>
+            <input class="range range--light" id="lightRange" type="range" min="20" max="100" step="1" value="72" aria-label="Illumination">
+          </div>
+
+          <p class="panel-note" id="panelNote"><svg class="icon"><use href="#i-eye"></use></svg><span>Scroll over the eyepiece for fine focus.</span></p>
+        </section>
+
+        <section class="panel panel--notes">
+          <div class="panel__head">
+            <span class="panel__index">04</span>
+            <h2>Field notes</h2>
+            <span class="panel__aside" id="notesAside">Live sample</span>
+          </div>
+          <p class="notes-body" id="notesBody"></p>
+          <div class="notes-tags" id="notesTags"></div>
+          <button class="notes-link" id="notesGuideBtn" type="button">
+            <span>Open the field guide</span>
+            <svg class="icon"><use href="#i-arrow"></use></svg>
+          </button>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="page-foot">
+      <span>AXIOM OPTICS <b>·</b> TRANSMITTED LIGHT MICROSCOPY</span>
+      <span class="page-foot__keys"><kbd>1</kbd>–<kbd>4</kbd> objectives <i>·</i> <kbd>G</kbd> guide <i>·</i> <kbd>C</kbd> capture</span>
+      <span>SPECIMEN STAGE 04 <b>·</b> <span class="page-foot__status"><i></i>OPTICAL PATH ALIGNED</span></span>
+    </footer>
+  </div>
+
+  <dialog class="modal modal--guide" id="guideDialog" aria-labelledby="guideTitle">
+    <div class="modal__head">
+      <div>
+        <div class="eyebrow">Reference <span class="eyebrow__sep">/</span> Field guide</div>
+        <p class="modal__kicker">Four slides, four scales of life</p>
+      </div>
+      <button class="button button--icon modal__close" type="button" data-close aria-label="Close field guide">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="guide-layout">
+      <nav class="guide-nav" id="guideNav" aria-label="Field guide specimens">
+        <button type="button" data-guide-spec="onion"><span>01</span><strong>Onion epidermis</strong><small>Plant cells</small></button>
+        <button type="button" data-guide-spec="blood"><span>02</span><strong>Human blood</strong><small>Connective tissue</small></button>
+        <button type="button" data-guide-spec="pond" class="is-active"><span>03</span><strong>Pond water</strong><small>Microcosm</small></button>
+        <button type="button" data-guide-spec="leaf"><span>04</span><strong>Leaf section</strong><small>Plant tissue</small></button>
+      </nav>
+      <article class="guide-article">
+        <div class="guide-article__top">
+          <span class="guide-index" id="guideIndex">Slide 03</span>
+          <span class="guide-stain" id="guideStain">Live mount</span>
+        </div>
+        <h2 id="guideTitle">Pond Water</h2>
+        <p class="guide-latin" id="guideLatin">Freshwater microcosm</p>
+        <p class="guide-body" id="guideBody"></p>
+        <h3>Look for</h3>
+        <ul class="guide-look" id="guideLook"></ul>
+        <div class="guide-tip" id="guideTip"></div>
+        <button class="button button--solid guide-view" id="guideViewBtn" type="button">
+          <span>View this slide</span>
+          <svg class="icon"><use href="#i-arrow"></use></svg>
+        </button>
+      </article>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal--help" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="modal__head">
+      <div>
+        <div class="eyebrow">Operator manual <span class="eyebrow__sep">/</span> Quick start</div>
+        <h2 class="modal__title" id="helpTitle">A microscope is a conversation between light and matter.</h2>
+      </div>
+      <button class="button button--icon modal__close" type="button" data-close aria-label="Close instructions">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="help-grid">
+      <div class="help-step">
+        <span class="help-step__num">01</span>
+        <h3>Choose a slide</h3>
+        <p>Pick one of the four prepared specimens. The stage resets to the centre of each slide.</p>
+      </div>
+      <div class="help-step">
+        <span class="help-step__num">02</span>
+        <h3>Move the stage</h3>
+        <p>Drag inside the circular field to pan, or use the stage map. Arrow keys also nudge the slide.</p>
+      </div>
+      <div class="help-step">
+        <span class="help-step__num">03</span>
+        <h3>Find focus</h3>
+        <p>Drag the focus control or scroll over the eyepiece. The image is sharpest at the centre of the focus range.</p>
+      </div>
+      <div class="help-step">
+        <span class="help-step__num">04</span>
+        <h3>Change objectives</h3>
+        <p>Switch from 4× to 100× to magnify. Higher objectives see a smaller field of view. The 100× lens uses immersion oil.</p>
+      </div>
+      <div class="help-step">
+        <span class="help-step__num">05</span>
+        <h3>Shape the light</h3>
+        <p>Illumination changes brightness. Closing the condenser aperture deepens contrast and softens resolution.</p>
+      </div>
+      <div class="help-step">
+        <span class="help-step__num">06</span>
+        <h3>Capture what you see</h3>
+        <p>Labels identify key structures. Capture saves a square micrograph with scale bar and objective data.</p>
+      </div>
+    </div>
+    <div class="help-shortcuts">
+      <span class="help-shortcuts__label">Keyboard</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> objectives</span>
+      <span><kbd>+</kbd><kbd>−</kbd> focus</span>
+      <span><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> pan</span>
+      <span><kbd>F</kbd> auto-focus</span>
+      <span><kbd>L</kbd> labels</span>
+      <span><kbd>C</kbd> capture</span>
+      <span><kbd>G</kbd> guide</span>
+    </div>
+    <p class="help-foot">This scope opens at 40× for a close look. Drop to 4× to survey the whole slide, then step back up. Real microscopes are parfocal — this one is, too.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="art.js"></script>
+  <script src="onion-blood.js"></script>
+  <script src="pond.js"></script>
+  <script src="leaf.js"></script>
+  <script src="thumbs.js"></script>
+  <script src="labels.js"></script>
+  <script src="capture.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
