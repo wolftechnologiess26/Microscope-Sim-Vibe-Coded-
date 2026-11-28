@@ -4,9 +4,7 @@ An interactive compound-microscope simulator that runs entirely in the browser. 
 
 ## Run it
 
-Open `index.html` in a modern browser. No server or build step is needed.
-
-For the best first impression, use a desktop-sized window (roughly 1200 px or wider).
+Run 'start.bat' or run 'index.html', and the simulator will start in your browser.
 
 ## Controls
 
